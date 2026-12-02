@@ -6,7 +6,7 @@ compatibility: Linux host (x86-64, or arm64 with an x86-64 emulator for the SETO
 metadata:
   displayName: "CAPI Click apps on Alif DK-B1 and DK-E8 (ADI DataX™)"
   program: datax
-  version: "0.2.0"
+  version: "0.3.0"
   owner: "@DeaconescuDaniel"
   maintainers: "@DeaconescuDaniel"
 ---
@@ -22,7 +22,7 @@ tool's `--help`.
 Before each step, tell the user in one plain sentence what it does and why. Say exactly which
 cable, switch, jumper or button, in plain words. Show the commands you run; report outcomes,
 not raw output. Change nothing outside the workspace and SETOOLS folders, the app folder you
-copy into `no-OS-click/examples` and its build folder, the SETOOLS board setting
+create in `no-OS-click/examples` and its build folder, the SETOOLS board setting
 (`tools-config`), temporary files in `/tmp`, and the serial-log files in the home folder. Do
 not edit shell startup files.
 
@@ -90,8 +90,9 @@ appeared on the console after the user set SW4 to U2 and pressed RESET.
    out: retry. Never pipe answers into its prompts. Do this again after every attach or board
    swap and before every flash. The keys of `utils/devicesDB.db` are the parts SETOOLS knows.
 6. **Find the board and the preset.** Match the part and revision from step 5 to a board
-   folder under `<ws>/capi-alif/boards/`, and to a preset in the chosen app's
-   `CMakePresets.json` (`cmake --list-presets` in the app folder). Expect the DK-B1
+   folder under `<ws>/capi-alif/boards/`, and to a preset in the table in
+   `SKILL_DIR/assets/apps/README.md` (the generated app's `CMakePresets.json` has the same
+   presets). Expect the DK-B1
    (`AB1C1F4M51820PH0`, preset `dk-b1-rtss-he`) and the DK-E8 (`AE822FA0E5597LS0`, preset
    `dk-e8-rtss-hp`); the tree is the truth.
    - **The connected board wins.** If the user said B1 and an E8 answers, tell them and carry
@@ -101,8 +102,8 @@ appeared on the console after the user set SW4 to U2 and pressed RESET.
      share the Click bus.
    - **Revision.** The `tools-config -r` value is the part's `Revision` from step 5 (the DK-B1
      comes as A7 or A8). Ask if unsure.
-   - **No preset for this part** (the DK-E1C has a board folder but no preset in the shipped
-     apps): say so and stop. Do not write a preset on a guess.
+   - **No preset for this part** (the DK-E1C has a board folder but no preset in the apps'
+     preset table): say so and stop. Do not write a preset on a guess.
    - **Socket jumper.** The Click's I/O voltage jumper must be on 3-4 (3.3 V): JP9 on the
      DK-B1, JP7 on the DK-E8. On the DK-B1 JP9 is the jumper right next to the Click socket; a
      fitted Click covers its label.
@@ -114,22 +115,31 @@ appeared on the console after the user set SW4 to U2 and pressed RESET.
    - **Click:** `ISO ADC 2`, `Surface Temp 2`, `Accel 22`, `Hello world (no Click)`.
 
    Every other question here is also multiple choice: yes or no for installing what is missing,
-   for overwriting an existing app folder and for going ahead with the flash. The apps are in
-   `SKILL_DIR/assets/apps/<app>` (`ad7091r`, `adt7420`, `adxl367`). Read an app's `src/main.c`
-   for its bus, address and chip select. Known facts: the ADXL367 is **SPI only** (`-6` means
-   the app is on I2C), the ADT7422 answers at 0x48 and the app probes 0x48 to 0x4B, and the
-   AD7091R's volts are code / 4096 × 2.5. Hello world is `<ws>/capi-hello-world`: same steps,
+   for overwriting an existing app folder and for going ahead with the flash. The app code is not
+   shipped: `SKILL_DIR/assets/apps/README.md` and `SKILL_DIR/assets/apps/<app>/README.md`
+   (`ad7091r`, `adt7420`, `adxl367`) say how to generate each app, with its bus, address, chip
+   select and critical code. Known facts: ISO ADC 2 (AD7091R) is **SPI**, Surface Temp 2 (the
+   ADT7420 driver, an ADT7422 chip) is **I2C** and answers at 0x48 (the app probes 0x48 to
+   0x4B), Accel 22 (ADXL367) is **SPI only** (`-6` means the app is on I2C), and the AD7091R's
+   volts are code / 4096 × 2.5. Hello world is `<ws>/capi-hello-world`: same steps,
    it prints `Hello, World! (#n)` once a second.
-8. **Build.**
+8. **Build.** The app is generated for this run, not copied. Read
+   `SKILL_DIR/assets/apps/README.md` and `SKILL_DIR/assets/apps/<app>/README.md`, tell the user
+   in one sentence which app you are creating and for which Click and bus, then create the
+   files they describe in `<ws>/no-OS-click/examples/<app>/`. Follow them literally: the CMake
+   order, the preset names and build directories, the I3C defines and the printed strings all
+   matter. Do not copy another folder as a shortcut, and do not leave out a critical segment
+   because it looks optional. Then build:
    ```bash
-   cp -r SKILL_DIR/assets/apps/<app> <ws>/no-OS-click/examples/<app>   # must sit under examples/
    cd <ws>/no-OS-click/examples/<app>
    rm -rf build-alif
    cmake --preset <preset> -DALIF_SEUART_DEVICE=<port>
    cmake --build <binaryDir from the preset>
    ```
-   If the app folder already exists, ask whether to overwrite it. The app has to sit under
-   `no-OS-click/examples/`, because its CMake uses `../../drivers` and `../../util`.
+   If the app folder already exists, ask whether to overwrite it (yes or no). The app has to
+   sit under `no-OS-click/examples/`, because its CMake uses `../../drivers` and
+   `../../util`. If the build fails, compare your files with the README and fix them to match
+   it. Do not edit the drivers.
    `-DALIF_SEUART_DEVICE` tells the flash target which port to use (default
    `/dev/ttyACM0`). For hello world, build in `<ws>/capi-hello-world`. Read the first real
    error, not the last line (`references/troubleshooting.md`).
@@ -212,8 +222,8 @@ appeared on the console after the user set SW4 to U2 and pressed RESET.
 ## Limitations
 
 - Only the Alif DK-B1 and DK-E8, and only ISO ADC 2, Surface Temp 2 and Accel 22, one Click at
-  a time. The DK-E1C has a board folder in capi-alif but no preset in the shipped apps, so it
-  is not covered.
+  a time. The DK-E1C has a board folder in capi-alif but no preset in the apps' preset table, so
+  it is not covered.
 - The DK-E8 runs the HP core only. One core at a time.
 - Linux hosts only. The SETOOLS binaries are x86-64.
 - Flashes only after the user says yes, and needs the user at the board for SW4, the socket

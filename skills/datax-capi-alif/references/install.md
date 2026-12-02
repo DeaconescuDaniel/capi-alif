@@ -36,7 +36,7 @@ Give the user the link in the last column for each missing tool.
 ## 2. Sources
 
 For each folder, skip it when it exists and `git -C <folder> rev-parse HEAD` already matches the
-pin. Otherwise clone into `<ws>`, then check out the pinned commit. These are the commits the apps in
+pin. Otherwise clone into `<ws>`, then check out the pinned commit. These are the commits the apps generated from
 `assets/apps` were built against, for both boards.
 
 | Folder | URL | Commit |

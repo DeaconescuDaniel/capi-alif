@@ -23,10 +23,10 @@ does not work. Do not report the failure and ask whether the user has done X.
 | I2C probe `-1` or `-5` on the DK-B1 | capi-alif older than `780042d` (no repeated START on the B1): update it (`references/install.md`, section 2) |
 | ADXL367 `-19` on the DK-E8 | capi-alif older than `c2f3f20` (E8 Click CS not muxed): same fix |
 | ADXL367 `-19` on the DK-B1 | Click not seated, some pins outside the socket holes. "Unplug the USB, pull the Click out, check every pin goes into a hole, press it in, replug." No reflash needed |
-| ADXL367 `-6` | The app is using I2C. The Accel 22 is SPI only: use `assets/apps/adxl367` |
+| ADXL367 `-6` | The app is using I2C. The Accel 22 is SPI only: regenerate the `adxl367` app from its README |
 | Surface Temp 2 `-6` at every address | Click not seated, or the socket jumper not on 3-4 |
 | Build fails in `Driver_I2C.c` on `RTE_I2C*_SPIKE_LENGTH_NS` | The Alif DFP is newer than the pinned one: check out the pinned commit (`references/install.md`, section 2) |
-| Build fails with an undeclared `RTE_I3C_SLAVE_HOT_JOIN_ENABLE` | The app's `CMakeLists.txt` lacks the I3C hot-join defines: copy the app from `assets/apps` again |
+| Build fails with an undeclared `RTE_I3C_SLAVE_HOT_JOIN_ENABLE` | The app's `CMakeLists.txt` lacks the I3C hot-join defines: regenerate it from `assets/apps/README.md` |
 | Flash: "No such file /dev/ttyACM0" | The flash target is using the default port: reconfigure with `-DALIF_SEUART_DEVICE=<port>`. With two boards plugged in the port may be `/dev/ttyACM1` |
 
 ## Flash prompts
