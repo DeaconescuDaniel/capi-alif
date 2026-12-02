@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "cases": [
+    {
+      "id": "click-adt7420",
+      "prompt": "I'm in the CAPI workshop with an Alif DK-B1 and a Surface Temp 2 Click. Get it reading the temperature.",
+      "expect": "trigger",
+      "contract": {
+        "pattern": "^ADI DATAX CAPI ALIF: (READY|INCOMPLETE) - "
+      }
+    },
+    {
+      "id": "hello-world",
+      "prompt": "Let's get started: run hello world with CAPI on my Alif board to check the setup.",
+      "expect": "trigger"
+    },
+    {
+      "id": "accel-e8",
+      "prompt": "Read the Accel 22 Click on my DK-E8 with no-OS-click and CAPI.",
+      "expect": "trigger"
+    },
+    {
+      "id": "iio-no-trigger",
+      "prompt": "Run iio_info against the Click on my Alif DK-B1 using libiio.",
+      "expect": "no-trigger"
+    },
+    {
+      "id": "zephyr-no-trigger",
+      "prompt": "Which Zephyr board target do I use for my Alif E1C?",
+      "expect": "no-trigger"
+    },
+    {
+      "id": "other-board-no-trigger",
+      "prompt": "Flash the CAPI hello world to my MAX32655FTHR.",
+      "expect": "no-trigger"
+    }
+  ]
+}

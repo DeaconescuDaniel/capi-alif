@@ -96,6 +96,12 @@ Interfaces: `uart` (and stdio), `gpio`, `spi`, `i2c`, `pinctrl`, `mailbox`,
   them at init.
 - Timers, GPIO interrupts, async transfers and the NPU are not implemented.
 
+## AI skill
+
+`skills/datax-capi-alif` is an agent skill for the ADI DataX CAPI workshop. It
+builds, flashes and runs a CAPI app for one Click board (ISO ADC 2, Surface
+Temp 2 or Accel 22) on a DK-B1 or DK-E8. It is listed in the ADI AI Marketplace.
+
 ## License
 
 BSD-3-Clause, except the vendored files noted above.
