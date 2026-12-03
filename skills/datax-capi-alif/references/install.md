@@ -1,6 +1,6 @@
 # Install the CAPI workspace and the Alif tooling
 
-Read this when step 1 or 2 of `SKILL.md` finds something missing. Skip every part that is
+Read this when step 2 or 3 of `SKILL.md` finds something missing. Skip every part that is
 already present. Each missing part is installed only after the user says yes, and only into the
 places listed here. Do not edit shell startup files: set the environment in the same command
 line that uses it.
@@ -90,7 +90,7 @@ git clone <url> <ws>/<folder> && git -C <ws>/<folder> checkout <commit>
    Never pipe answers into its prompts.
 
 SETOOLS holds one part and revision at a time. Switching boards means running `tools-config`
-again (step 2 of `SKILL.md`).
+again (step 3 of `SKILL.md`).
 
 ## 4. Serial port access
 
