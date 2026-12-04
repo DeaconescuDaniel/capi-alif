@@ -1,8 +1,8 @@
-# CAPI Click apps: how to generate them
+# CAPI Click apps: the common layout
 
-These apps are not shipped as code. Generate the files for the chosen app from this page and
-the app's own README (`<app>/README.md`), then build it. The result is a small CAPI application
-that prints one Click's readings on the console UART once a second.
+These apps are not shipped as code. Generate the files for the chosen app from this page and the
+app's own README (`<app>/README.md`, in the folder next to this page), then build it. The result
+is a small CAPI application that prints one Click's readings on the console UART once a second.
 
 | App | Click | Chip | Bus | Driver in `no-OS-click/drivers` |
 |---|---|---|---|---|
@@ -10,9 +10,14 @@ that prints one Click's readings on the console UART once a second.
 | `adt7420` | Surface Temp 2 | ADT7422 (ADT7420 driver) | **I2C** | `temperature/adt7420` |
 | `adxl367` | Accel 22 | ADXL367 | **SPI only** (it never answers on I2C) | `accel/adxl367` |
 
+This page is the part every app shares. The app's README gives the rest: the app name, the
+driver, the bus headers, `project.conf`, the project name, the `module.yml` description, the
+banner and the critical code. The board READMEs, `$CAPI_WORKSPACE/capi-alif/boards/<board>/README.md`,
+give the presets.
+
 ## Where it goes
 
-Create the app folder at `<ws>/no-OS-click/examples/<app>/`. It has to sit there,
+Create the app folder at `$CAPI_WORKSPACE/no-OS-click/examples/<app>/`. It has to sit there,
 because the CMake uses `../../drivers` and `../../util`. The folder holds exactly these files:
 
 ```
@@ -26,7 +31,7 @@ and `.gitignore` get no header.
 
 ## CMakeLists.txt
 
-The order matters. `<app>`, `<driver>` and the project name come from the app's README.
+The order matters. `<app>` and `<driver>` come from the app's README.
 
 ```cmake
 cmake_minimum_required(VERSION 3.27)
@@ -44,9 +49,9 @@ include("${CAPI_DIR}/sdk/cmake/capi_create_application.cmake")
 capi_resolve_platform()
 project(<app>_click LANGUAGES C ASM)
 
-# Workaround: the pinned Alif DFP (c355e21, see references/install.md) is newer than
-# capi-alif's board RTE_Device.h (c2f3f20) and reads I3C hot-join settings that file does
-# not define. Alif's default is disabled. Must come before capi_create_application.
+# Workaround: the Alif DFP in the workspace (c355e21) is newer than capi-alif's board
+# RTE_Device.h (c2f3f20) and reads I3C hot-join settings that file does not define.
+# Alif's default is disabled. Must come before capi_create_application.
 add_compile_definitions(RTE_I3C_SLAVE_HOT_JOIN_ENABLE=0 RTE_LPI3C_SLAVE_HOT_JOIN_ENABLE=0)
 
 get_filename_component(NO_OS_CLICK_DRIVERS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../drivers" ABSOLUTE)
@@ -74,27 +79,23 @@ target_include_directories(<app>_click PRIVATE
 
 ## CMakePresets.json
 
-Version 7, `cmakeMinimumRequired` 3.27, three configure presets with generator `Ninja`. The
-`binaryDir` values are what the flash step and `workshop-flash-alif` look for, so keep them.
-
-| Preset | `binaryDir` | `PLATFORM` | `BOARD` | `TARGET` |
-|---|---|---|---|---|
-| `dk-e8-rtss-hp` | `${sourceDir}/build-alif/rtss_hp` | `alif` | `dk-e8/rtss_hp` | `dk-e8_rtss_hp` |
-| `dk-e8-rtss-he` | `${sourceDir}/build-alif/rtss_he` | `alif` | `dk-e8/rtss_he` | `dk-e8_rtss_he` |
-| `dk-b1-rtss-he` | `${sourceDir}/build-alif/dk-b1` | `alif` | `dk-b1/rtss_he` | `dk-b1_rtss_he` |
-
-`PLATFORM`, `BOARD` and `TARGET` go in `cacheVariables`, as plain strings. On the DK-E8 build
-only `rtss_hp`. Layout, shown for one preset:
+Version 7, `cmakeMinimumRequired` 3.27, generator `Ninja`. Add one configure preset for every row
+of the "Presets" table in each supported board's README (DK-B1 and DK-E8), with the name,
+`binaryDir`, `PLATFORM`, `BOARD` and `TARGET` from that table, so one app builds for every board.
+The `binaryDir` values are what the flash step looks for, so keep them. `PLATFORM`, `BOARD` and
+`TARGET` go in `cacheVariables`, as plain strings. Layout, shown for one preset:
 
 ```json
 { "version": 7,
   "cmakeMinimumRequired": { "major": 3, "minor": 27, "patch": 0 },
   "configurePresets": [
-    { "name": "dk-b1-rtss-he", "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build-alif/dk-b1",
-      "cacheVariables": { "PLATFORM": "alif", "BOARD": "dk-b1/rtss_he", "TARGET": "dk-b1_rtss_he" } }
+    { "name": "<preset>", "generator": "Ninja",
+      "binaryDir": "${sourceDir}/<build dir>",
+      "cacheVariables": { "PLATFORM": "<platform>", "BOARD": "<board>", "TARGET": "<target>" } }
   ] }
 ```
+
+A preset being in the file does not mean it is built: build only the one the board README says.
 
 ## module.yml
 
@@ -102,7 +103,7 @@ only `rtss_hp`. Layout, shown for one preset:
 name: <app>_click
 type: application
 version: "0.9.0"
-description: "CAPI application for the <Click> Click (<CHIP>) using the no-OS-click driver"
+description: "<description from the driver README>"
 capi_version_requirement: ">=0.9.0"
 depends:
   platform:
@@ -117,7 +118,7 @@ One pattern per line: `build/`, `build-*/`, `capi.lock.yml`, `*.o`, `*.d`, `*.a`
 ## src/main.c: the same start and end in every app
 
 Every app opens with this, then does its own setup, then loops. The banner and messages must be
-printed exactly as the app README gives them: the workshop reads them from the console.
+printed exactly as the driver README gives them: the checks read them from the console.
 
 ```c
 #include "capi_platform.h"
@@ -136,7 +137,7 @@ int main(void)
 	capi_uart_init(&uart, &bsp_uart_cfg);   /* bsp_uart_cfg comes from the board bsp */
 	capi_stdio_init(uart);                  /* printf() reaches the console only after this */
 
-	printf("\r\n*** <banner from the app README> ***\r\n\r\n");
+	printf("\r\n*** <banner from the driver README> ***\r\n\r\n");
 
 	/* ... bus init, driver init, each step: on error print it and goto halt ... */
 
@@ -152,23 +153,19 @@ halt:                                    /* a failed setup prints once and stops
 }
 ```
 
-Declare the locals from the app README at the top of `main()`, next to `uart` and `ret`; put
-helper functions and tables as `static` above `main()`. Use `\r\n` in every printf (the console is
-a raw UART). Include each driver's own header
-(`adt7420.h`, `ad7091r.h`, `adxl367.h`) and the bus header the app uses (`capi_i2c.h`,
-`capi_spi.h`, and `capi_gpio.h` for the AD7091R).
+Declare the locals from the driver README at the top of `main()`, next to `uart` and `ret`; put
+other functions and tables as `static` above `main()`. Use `\r\n` in every printf (the console is
+a raw UART). Include the driver's own header and the bus headers the driver README names.
 
 ## Build
 
-Set the environment from `references/install.md`, section 5 (`CAPI_WORKSPACE`, `CAPI_DIR`,
-`ALIF_SETOOLS_PATH`, `ALIF_CMSIS_DFP_PATH`, `CMSIS_6_PATH` and the toolchain on `PATH`) in the
-same command line as the build: the configure fails without `ALIF_CMSIS_DFP_PATH`.
-
 ```bash
-cd <ws>/no-OS-click/examples/<app>
-cmake --preset <preset> -DALIF_SEUART_DEVICE=<port>
+: "${CAPI_WORKSPACE:?is not set}"; export CAPI_DIR=$CAPI_WORKSPACE/capi
+export ALIF_SETOOLS_PATH=$CAPI_WORKSPACE/setools/app-release-exec-linux
+export ALIF_CMSIS_DFP_PATH=$CAPI_WORKSPACE/alif_ensemble-cmsis-dfp CMSIS_6_PATH=$CAPI_WORKSPACE/CMSIS_6
+cd $CAPI_WORKSPACE/no-OS-click/examples/<app>
+cmake --preset <preset>
 cmake --build <build dir>
 ```
 
-The build must finish without errors for the DK-B1 preset (`dk-b1-rtss-he`) and the DK-E8
-preset (`dk-e8-rtss-hp`).
+The build must finish without errors for the preset each supported board's README says to build.
